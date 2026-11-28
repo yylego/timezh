@@ -8,6 +8,18 @@ import (
 	"github.com/yylego/timezh"
 )
 
+// Clock comparisons discard fractions of a second, including at the end of a range.
+// 时刻比较舍去小数秒，区间右端点也按整秒判断。
+func TestCS_WholeSeconds(t *testing.T) {
+	date := time.Date(2026, 11, 28, 23, 59, 59, 500000000, time.UTC)
+	match, err := timezh.CS.Is晚于时刻(date, "23:59:59")
+	require.NoError(t, err)
+	require.Equal(t, false, match)
+	match, err = timezh.CS.Is时刻之间(date, "23:59:59", "23:59:59")
+	require.NoError(t, err)
+	require.Equal(t, true, match)
+}
+
 func Test_cs比较时间和字符串_Is时刻之间(t *testing.T) {
 	v时间 := time.Date(2026, 11, 4, 10, 30, 0, 0, timezh.TZ.CST)
 	for _, item := range []struct {

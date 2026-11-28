@@ -8,6 +8,22 @@ import (
 	"github.com/yylego/timezh"
 )
 
+// A skipped midnight is rejected; the start of that date is the clock jump.
+// 不存在的午夜返回错误；当天起点取时钟跳变的时刻。
+func TestNT_MidnightGap(t *testing.T) {
+	zone, err := time.LoadLocation("America/Asuncion")
+	require.NoError(t, err)
+	t.Run("missing midnight", func(t *testing.T) {
+		date, err := timezh.NT.New某日零点时间(2017, 10, 1, zone)
+		require.EqualError(t, err, "时区 America/Asuncion 不存在钟点 2017-10-01 00:00:00")
+		require.Equal(t, time.Time{}, date)
+	})
+	t.Run("date start", func(t *testing.T) {
+		date := time.Date(2017, 10, 1, 12, 0, 0, 0, zone)
+		require.Equal(t, time.Date(2017, 10, 1, 1, 0, 0, 0, zone), timezh.NT.New当日零点时间(date))
+	})
+}
+
 func Test_nt把数字转化为时间_New当日时刻时间(t *testing.T) {
 	v时间, err := timezh.NT.New当日时刻时间(3, 3, 3, timezh.TZ.CST)
 	require.NoError(t, err)

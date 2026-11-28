@@ -58,6 +58,8 @@ func newTs转字符串() *ts转字符串 {
 //
 // ts日期转字符串 按一种布局做日期的格式化、解析和校验
 // 下面的日期加减、区间要用带年月日的布局，比如 D日期、D八位数字日期
+// Dates are read in the given zone, then computed in UTC to avoid clock jumps.
+// 先取指定时区的年月日，再在 UTC 上按日历计算，避开时钟跳变。
 type ts日期转字符串 struct {
 	v格式 *rs时间格式
 }
@@ -108,14 +110,14 @@ func (ts *ts日期转字符串) Get当日日期(z时区位置 *time.Location) st
 //
 // Get昨日日期 获取指定时区的昨日日期字符串
 func (ts *ts日期转字符串) Get昨日日期(z时区位置 *time.Location) string {
-	return ts.Get转为文本(time.Now().In(z时区位置).AddDate(0, 0, -1))
+	return ts.Get转为文本(dateUTC(time.Now().In(z时区位置)).AddDate(0, 0, -1))
 }
 
 // Get明日日期 gets the date string past the current date in the zone
 //
 // Get明日日期 获取指定时区的明日日期字符串
 func (ts *ts日期转字符串) Get明日日期(z时区位置 *time.Location) string {
-	return ts.Get转为文本(time.Now().In(z时区位置).AddDate(0, 0, 1))
+	return ts.Get转为文本(dateUTC(time.Now().In(z时区位置)).AddDate(0, 0, 1))
 }
 
 // Get加减天数日期 moves a date string n days, back when n is negative, and gives it in the same layout
@@ -163,6 +165,7 @@ func (ts *ts日期转字符串) Get截至当日工作日期(n int, z时区位置
 //
 // Get截至某日工作日期 从 t 那天（含）往前取 n 个工作日（周一到周五），新的在前，n 不大于 0 时返回空
 func (ts *ts日期转字符串) Get截至某日工作日期(t time.Time, n int) []string {
+	t = dateUTC(t)
 	var dates []string
 	for len(dates) < n {
 		if WK.Is工作日(t) {
@@ -193,20 +196,23 @@ func (ts *ts日期转字符串) Get月末日期(t time.Time) string {
 // Get某月月初日期 获取 t 所在月份往后第 n 个月的 1 号，n 为 -1 就是上个月
 // 按月份计算，所以 03-31 传 -1 得到 02-01，不会像 t.AddDate(0, -1, 0) 那样落到 03-03
 func (ts *ts日期转字符串) Get某月月初日期(t time.Time, n月数 int) string {
-	return ts.Get转为文本(time.Date(t.Year(), t.Month()+time.Month(n月数), 1, 0, 0, 0, 0, t.Location()))
+	t = dateUTC(t)
+	return ts.Get转为文本(t.AddDate(0, n月数, 1-t.Day()))
 }
 
 // Get某月月末日期 gets the last date of the month n months from the month of t, -1 gives the month before
 //
 // Get某月月末日期 获取 t 所在月份往后第 n 个月的最后一天，n 为 -1 就是上个月
 func (ts *ts日期转字符串) Get某月月末日期(t time.Time, n月数 int) string {
-	return ts.Get转为文本(time.Date(t.Year(), t.Month()+time.Month(n月数)+1, 0, 0, 0, 0, 0, t.Location()))
+	t = dateUTC(t)
+	return ts.Get转为文本(t.AddDate(0, n月数+1, -t.Day()))
 }
 
 // Get当周周一日期 gets the Mon of the week of t, the week runs from Mon to Sun
 //
 // Get当周周一日期 获取 t 所在那一周的周一，一周从周一算到周日
 func (ts *ts日期转字符串) Get当周周一日期(t time.Time) string {
+	t = dateUTC(t)
 	return ts.Get转为文本(t.AddDate(0, 0, -daysFromMon(t)))
 }
 
@@ -214,6 +220,7 @@ func (ts *ts日期转字符串) Get当周周一日期(t time.Time) string {
 //
 // Get当周周日日期 获取 t 所在那一周的周日，一周从周一算到周日
 func (ts *ts日期转字符串) Get当周周日日期(t time.Time) string {
+	t = dateUTC(t)
 	return ts.Get转为文本(t.AddDate(0, 0, 6-daysFromMon(t)))
 }
 

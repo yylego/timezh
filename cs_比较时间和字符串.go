@@ -14,10 +14,10 @@ import (
 var CS = &cs比较时间和字符串{}
 
 // cs比较时间和字符串 compares time objects with time strings
-// The time strings must be zero-padded "15:04:05", so comparing the strings gives the same result as comparing the times; a string in a different shape gives an error
+// The time strings must be zero-padded "15:04:05"; t is truncated to whole seconds before comparison, so an end of 15:00:00 includes 15:00:00.5; a different shape gives an error
 //
 // cs比较时间和字符串 将时间对象与时间字符串进行比较
-// 时刻字符串必须是两位补零的 "15:04:05"，这样字符串的先后就是时间的先后；格式不对返回错误
+// 时刻字符串必须是两位补零的 "15:04:05"；t 先截到整秒再比较，区间右端点 15:00:00 包含 15:00:00.5；格式不对返回错误
 type cs比较时间和字符串 struct{}
 
 // Is时刻之间 checks if a time falls within a time-of-moment range (inclusive)

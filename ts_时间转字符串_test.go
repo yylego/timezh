@@ -8,6 +8,30 @@ import (
 	"github.com/yylego/timezh"
 )
 
+// Date math follows the dates even when the zone skips midnight.
+// 时区跳过午夜时，日期运算仍按日历计算。
+func TestTS_DateBounds(t *testing.T) {
+	zone, err := time.LoadLocation("America/Asuncion")
+	require.NoError(t, err)
+	date := time.Date(2017, 10, 15, 12, 0, 0, 0, zone)
+	require.Equal(t, "2017-10-01", timezh.TS.D日期.Get月初日期(date))
+	require.Equal(t, "20171001", timezh.TS.D八位数字日期.Get某月月初日期(date, 0))
+	require.Equal(t, "2017-10-31", timezh.TS.D日期.Get月末日期(date))
+	require.Equal(t, "2017-09-30", timezh.TS.D日期.Get某月月末日期(date, -1))
+	date = time.Date(2017, 9, 27, 0, 30, 0, 0, zone)
+	require.Equal(t, "2017-10-01", timezh.TS.D日期.Get当周周日日期(date))
+	require.Equal(t, "2017-09-25", timezh.TS.D日期.Get当周周一日期(date))
+}
+
+// Dates that a zone skips keep a place in date math, just as in TI.Get相差天数.
+// 时区跳过的日期仍按日历计算，与 TI.Get相差天数 一致。
+func TestTS_WorkDates(t *testing.T) {
+	zone, err := time.LoadLocation("Pacific/Apia")
+	require.NoError(t, err)
+	date := time.Date(2011, 12, 31, 12, 0, 0, 0, zone)
+	require.Equal(t, []string{"2011-12-30", "2011-12-29"}, timezh.TS.D日期.Get截至某日工作日期(date, 2))
+}
+
 func Test_ts日期转字符串_Get截至当日工作日期(t *testing.T) {
 	workdates := timezh.TS.D日期.Get截至当日工作日期(10, timezh.TZ.CST)
 	require.Len(t, workdates, 10)

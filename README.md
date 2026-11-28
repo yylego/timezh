@@ -232,7 +232,7 @@ Date fields (`D日期`, `Y年份`, `D月日`, `D八位数字日期`):
 - `Get当日日期(z时区位置 *time.Location) string` - The date of now in the zone
 - `Get昨日日期` / `Get明日日期` `(z时区位置 *time.Location) string` - The date before / past the current date, in the zone
 
-The ones below work on the whole date, so use them with `D日期` and `D八位数字日期`; on `Y年份` and `D月日` the results mean nothing:
+The ones below work on the whole date, so use them with `D日期` and `D八位数字日期`; on `Y年份` and `D月日` the results mean nothing. Date math reads the date in the given zone, then computes in UTC to avoid clock jumps:
 
 - `Get加减天数日期(s日期 string, n天数 int) (string, error)` - Move n days, back when n is negative
 - `Get区间每天日期(s开始日期, e结束日期 string) ([]string, error)` - Each date from the start to the end, both included
@@ -270,9 +270,9 @@ Time fields (`T时刻`, `T时分`, `T时间`, `T日期分时`, `T国际格式时
 
 #### NT - Numbers to Time (数字转时间)
 
-- `New某日零点时间(v年份, v月份, v几号 int, z时区位置 *time.Location) (time.Time, error)` - 02-30 gives an error, unlike time.Date, which moves it on to 03-02
-- `New当日时刻时间(v几时, v几分, v几秒 int, z时区位置 *time.Location) (time.Time, error)`
-- `New当日零点时间(t time.Time) time.Time` - 00:00:00 of the date of t
+- `New某日零点时间(v年份, v月份, v几号 int, z时区位置 *time.Location) (time.Time, error)` - Invalid dates give an error; skipped midnight gives an error naming the zone and requested time
+- `New当日时刻时间(v几时, v几分, v几秒 int, z时区位置 *time.Location) (time.Time, error)` - A clock time skipped in that zone gives an error naming the zone and requested time
+- `New当日零点时间(t time.Time) time.Time` - The first instant of t's date in its zone; if midnight is skipped, it gives the clock jump
 
 #### NS - Timestamp to Time (时间戳转时间)
 
@@ -284,10 +284,11 @@ The zone is a must, since the same timestamp gives a different date in each zone
 
 - `Get年份` / `Get年份月份` / `Get拆分日期` / `Get拆分时刻` / `Get拆分时间`
 - `Get年份周数(t time.Time) (int, int)` - The ISO 8601 week, with its own ISO count of years: 2024-12-30 is week 1 of 2025
+- `Get相差天数(a, b time.Time) int` - Calendar days from a to b, b read in a's location; dates count, not hours / 24, so daylight saving days come out right
 
 #### CS - Compare Time and String (比较时间和字符串)
 
-The strings use the zero-padded "15:04:05" form, so comparing strings gives the same result as comparing times:
+The strings use the zero-padded "15:04:05" form; t is truncated to whole seconds before comparison. A range ending at 15:00:00 includes 15:00:00.5:
 
 - `Is时刻之间(t time.Time, s起始时刻, e结束时刻 string) (bool, error)`
 - `Is晚于时刻(t time.Time, s时刻 string) (bool, error)`

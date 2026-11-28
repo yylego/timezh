@@ -83,6 +83,28 @@ func (ti *ti把时间转为数量) Get年份周数(t time.Time) (v年份, v周�
 	return t.ISOWeek()
 }
 
+// Get相差天数 counts the dates from a to b, negative when b comes first
+// b is read in a's location; dates count, not elapsed hours, so daylight saving days and 23:59 to 00:01 come out right
+//
+// Get相差天数 计算从 a 到 b 相差几个日历日，b 更早时为负数
+// b 按 a 的时区读日期；比的是日期而不是经过的小时数，所以夏令时那天、23:59 到次日 00:01 都算得对
+func (ti *ti把时间转为数量) Get相差天数(a, b time.Time) int {
+	return int(epochDays(b.In(a.Location())) - epochDays(a))
+}
+
+// epochDays counts days since 1970-01-01 to t's date, read in t's own location
+// epochDays 计算 t 所在时区的日期距 1970-01-01 有几天
+func epochDays(t time.Time) int64 {
+	return dateUTC(t).Unix() / 86400
+}
+
+// dateUTC places t's date in UTC without converting the instant.
+// dateUTC 把 t 所在时区的年月日放到 UTC，不转换原时刻。
+func dateUTC(t time.Time) time.Time {
+	v年份, v月份, v几号 := t.Date()
+	return time.Date(v年份, v月份, v几号, 0, 0, 0, 0, time.UTC)
+}
+
 // Get年份 extracts date-element from time object
 // t: the time object to extract from
 // Returns date-element
